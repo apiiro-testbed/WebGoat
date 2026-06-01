@@ -17,12 +17,13 @@ import org.owasp.webgoat.container.users.UserProgress;
 import org.owasp.webgoat.container.users.UserProgressRepository;
 import org.owasp.webgoat.container.users.WebGoatUser;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
-@Controller
+@RestController
 @AllArgsConstructor
 @Slf4j
 public class RestartLessonService {
@@ -36,7 +37,14 @@ public class RestartLessonService {
   @ResponseStatus(value = HttpStatus.OK)
   public void restartLesson(
       @PathVariable("lesson") LessonName lessonName, @CurrentUser WebGoatUser user) {
+    // Whitelist-validate the lesson against the registered course lessons before performing any
+    // side effects. Rejecting unknown lesson names here also prevents the user-controlled path
+    // variable from ever flowing into Spring's view-name resolution (which is SpEL-evaluated by
+    // Thymeleaf) — see CWE-917 (Spring_View_SPEL_Injection).
     var lesson = course.getLessonByName(lessonName);
+    if (lesson == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown lesson");
+    }
 
     UserProgress userTracker = userTrackerRepository.findByUser(user.getUsername());
     userTracker.reset(lesson);
