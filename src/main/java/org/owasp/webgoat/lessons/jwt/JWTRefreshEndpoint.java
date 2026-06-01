@@ -24,6 +24,7 @@ import org.apache.commons.lang3.RandomStringUtils;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AssignmentHints;
 import org.owasp.webgoat.container.assignments.AttackResult;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -42,9 +43,20 @@ import org.springframework.web.bind.annotation.RestController;
 })
 public class JWTRefreshEndpoint implements AssignmentEndpoint {
 
-  public static final String PASSWORD = "bm5nhSkxCXZkKRy4";
   private static final String JWT_PASSWORD = "bm5n3SkxCX4kKRy4";
   private static final List<String> validRefreshTokens = new ArrayList<>();
+
+  /**
+   * Password for the demo "Jerry" account used by this deliberately vulnerable lesson. The value is
+   * resolved from the {@code webgoat.jwt.refresh.password} Spring property (which itself defaults
+   * to the {@code WEBGOAT_JWT_REFRESH_PASSWORD} environment variable) so the credential is no
+   * longer baked into the Java source.
+   */
+  private final String jerryPassword;
+
+  public JWTRefreshEndpoint(@Value("${webgoat.jwt.refresh.password}") String jerryPassword) {
+    this.jerryPassword = jerryPassword;
+  }
 
   @PostMapping(
       value = "/JWT/refresh/login",
@@ -58,7 +70,7 @@ public class JWTRefreshEndpoint implements AssignmentEndpoint {
     String user = (String) json.get("user");
     String password = (String) json.get("password");
 
-    if ("Jerry".equalsIgnoreCase(user) && PASSWORD.equals(password)) {
+    if ("Jerry".equalsIgnoreCase(user) && jerryPassword.equals(password)) {
       return ok(createNewTokens(user));
     }
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
