@@ -61,7 +61,9 @@ public class SqlInjectionLessonIntegrationTest extends IntegrationTest {
     params.clear();
     params.put("login_count", sql_10_login_count);
     params.put("userid", sql_10_userid);
-      checkAssignment(webGoatUrlConfig.url("SqlInjection/assignment5b"), params, true);
+    // The userid parameter is now parameterized via PreparedStatement and parsed as an int,
+    // so the SQL-injection payload no longer succeeds — the assignment should NOT complete.
+    checkAssignment(webGoatUrlConfig.url("SqlInjection/assignment5b"), params, false);
 
     params.clear();
     params.put("name", sql_11_a);
