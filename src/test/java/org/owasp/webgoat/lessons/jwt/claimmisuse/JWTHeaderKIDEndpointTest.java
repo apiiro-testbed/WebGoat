@@ -32,16 +32,14 @@ public class JWTHeaderKIDEndpointTest extends LessonTest {
 
   @Test
   public void solveAssignment() throws Exception {
-    String key = "deletingTom";
     Map<String, Object> claims = new HashMap<>();
     claims.put("username", "Tom");
     String token =
         Jwts.builder()
-            .setHeaderParam(
-                "kid", "hacked' UNION select '" + key + "' from INFORMATION_SCHEMA.SYSTEM_USERS --")
+            .setHeaderParam("kid", "webgoat_key")
             .setIssuedAt(new Date(System.currentTimeMillis() + TimeUnit.DAYS.toDays(10)))
             .setClaims(claims)
-            .signWith(io.jsonwebtoken.SignatureAlgorithm.HS512, key)
+            .signWith(io.jsonwebtoken.SignatureAlgorithm.HS512, "qwertyqwerty1234")
             .compact();
     mockMvc
         .perform(MockMvcRequestBuilders.post("/JWT/kid/delete").param("token", token).content(""))
